@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAFE STUDY | 2025</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&family=Orbitron:wght@400;700;900&family=Amiri:wght@700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* الألوان والسمات */
+        :root {
+            --primary: #9b59b6; 
+            --secondary: #3498db; 
+            --accent: #f1c40f;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --bg-deep: #050508;
+            --card-glass: rgba(20, 20, 25, 0.85);
+            --border-glow: rgba(155, 89, 182, 0.3);
+            --text-silver: #d1d1d1;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        
+        body {
+            background: var(--bg-deep);
+            color: #fff;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(155, 89, 182, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(52, 152, 219, 0.1) 0%, transparent 50%);
+        }
+
+       
+        .live-clock-container {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(155, 89, 182, 0.05);
+            border: 1px solid var(--border-glow);
+            border-radius: 20px;
+            text-shadow: 0 0 15px var(--primary);
+            letter-spacing: 2px;
+        }
+
+        /* تنسيقات الشبكة والكروت */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; padding: 20px; }
+        .card { background: rgba(255, 255, 255, 0.05); border-radius: 20px; padding: 25px; border: 1px solid rgba(255,255,255,0.1); transition: 0.3s; }
+        .card:hover { transform: translateY(-10px); border-color: #9b59b6; background: rgba(155, 89, 182, 0.1); }
+        .medical-card { border-right: 4px solid #ff4757; }
+        .ekb-card { border-right: 4px solid #2ecc71; }
+
+        .btn { width: 100%; padding: 12px; border-radius: 12px; border: none; background: #9b59b6; color: white; cursor: pointer; font-weight: bold; margin-top: 15px; }
+        
+        aside { width: 400px; background: var(--card-glass); backdrop-filter: blur(50px); border-left: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; padding: 30px; overflow-y: auto; scrollbar-width: none; z-index: 100; }
+        aside::-webkit-scrollbar { display: none; }
+
+        main { flex: 1; padding: 50px; overflow-y: auto; position: relative; scrollbar-width: thin; scrollbar-color: var(--primary) transparent; }
+
+        .hero-banner { text-align: center; padding: 60px 20px; background: rgba(255,255,255,0.02); border-radius: 40px; border: 1px solid var(--border-glow); margin-bottom: 50px; position: relative; overflow: hidden; }
+        .hero-banner h1 { font-family: 'Amiri'; font-size: 4rem; margin-bottom: 10px; text-shadow: 0 0 20px var(--primary); }
+        .hero-banner p { font-family: 'Orbitron'; font-size: 0.9rem; letter-spacing: 5px; color: var(--secondary); }
+
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; margin-bottom: 40px; }
+
+        .titan-card { background: rgba(255,255,255,0.03); border-radius: 35px; padding: 35px; border: 1px solid rgba(255,255,255,0.05); transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; }
+        .titan-card:hover { transform: translateY(-15px) scale(1.02); border-color: var(--primary); box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 20px rgba(155, 89, 182, 0.2); background: rgba(255,255,255,0.05); }
+        .titan-card i { width: 60px; height: 60px; background: rgba(155, 89, 182, 0.1); display: flex; align-items: center; justify-content: center; border-radius: 20px; margin-bottom: 20px; color: var(--primary); }
+
+        .stats-panel { background: #000; border-radius: 30px; padding: 25px; margin-bottom: 30px; border: 1px solid var(--primary); }
+        .progress-container { height: 12px; background: #111; border-radius: 10px; margin: 15px 0; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); width: 0%; transition: 1.5s ease-in-out; }
+
+        .btn-titan { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; border: none; padding: 18px; border-radius: 20px; font-weight: 900; cursor: pointer; width: 100%; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1rem; }
+        .btn-titan:hover { filter: brightness(1.2); transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+
+        #void-mode { position: fixed; inset: 0; background: #000; z-index: 2000; display: none; flex-direction: column; align-items: center; justify-content: center; transition: 0.5s; }
+        .void-clock { font-family: 'Orbitron'; font-size: 12rem; font-weight: 900; text-shadow: 0 0 50px var(--primary); }
+
+        .badge-gov { background: var(--success); color: #000; font-size: 0.7rem; font-weight: 900; padding: 5px 12px; border-radius: 50px; position: absolute; top: 20px; left: 20px; }
+
+        .todo-item { background: rgba(255,255,255,0.02); padding: 15px 20px; border-radius: 20px; margin-bottom: 12px; display: flex; align-items: center; gap: 15px; border: 1px solid transparent; }
+        .todo-item:hover { border-color: #333; background: rgba(255,255,255,0.05); }
+        .todo-item input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--primary); }
+
+        .journal-area { width: 100%; height: 200px; background: rgba(0,0,0,0.4); border: 1px solid var(--border-glow); border-radius: 25px; padding: 25px; color: #fff; resize: none; line-height: 1.8; }
+
+        .chart-container { background: rgba(255,255,255,0.02); border-radius: 30px; padding: 25px; margin-top: 30px; }
+        .quran-box { background: linear-gradient(135deg, #1e1e2f, #0a0a0c); border-radius: 30px; padding: 25px; border: 1px solid var(--secondary); margin-top: 20px; }
+        select { width: 100%; padding: 15px; border-radius: 15px; background: #000; color: #fff; border: 1px solid #333; margin-bottom: 15px; font-weight: 700; }
+        .section-title { font-family: 'Aref Ruqaa'; font-size: 2rem; color: var(--secondary); margin: 40px 0 20px 0; display: flex; align-items: center; gap: 15px; }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="live-clock-container" id="real-time-clock">00:00:00</div>
+
+        <div class="brand-box" style="text-align: center; margin-bottom: 40px;">
+            <h2 style="font-family: 'Orbitron'; font-weight: 900; font-size: 2rem; color: var(--primary);">SAFE STUDY</h2>
+            <p style="font-size: 0.7rem; letter-spacing: 4px; opacity: 0.5;">2025</p>
+        </div>
+
+        <div class="stats-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span id="rank-tag" style="color:var(--accent); font-weight: 900;">مبتدئة الدراسه</span>
+                <span id="lvl-tag" style="font-family:'Orbitron';">LVL 01</span>
+            </div>
+            <div class="progress-container"><div class="progress-fill" id="xp-fill"></div></div>
+            <div style="display:flex; justify-content:space-between; font-size: 0.7rem; opacity: 0.7;">
+                <span id="xp-current">0 XP</span>
+                <span>1000 XP للنكست ليفل</span>
+            </div>
+        </div>
+
+        <nav class="nav-links">
+            <p style="font-size: 0.7rem; opacity: 0.5; margin-bottom: 10px; margin-right: 10px;">المرحلة الدراسية</p>
+            <button class="btn-titan" style="margin-bottom:10px; background:rgba(255,255,255,0.05); border:1px solid #333;" id="btn-sec" onclick="setPhase('sec')"><i data-lucide="graduation-cap"></i> الثانوية العامة</button>
+            <button class="btn-titan" style="margin-bottom:10px; background:rgba(255,255,255,0.05); border:1px solid #333;" id="btn-pre" onclick="setPhase('pre')"><i data-lucide="book"></i> المرحلة الإعدادية</button>
+            <button class="btn-titan" style="margin-bottom:30px; background:rgba(255,255,255,0.05); border:1px solid #333;" id="btn-pri" onclick="setPhase('pri')"><i data-lucide="pencil"></i> المرحلة الابتدائية</button>
+        </nav>
+ 
+        <div class="quran-box">
+            <h4 style="margin-bottom:15px; display:flex; align-items:center; gap:10px;"><i data-lucide="mic"></i> راديو </h4>
+            <select id="surah-picker">
+                <option value="https://server11.mp3quran.net/yasser/001.mp3">سورة الفاتحة - الدوسري</option>
+                <option value="https://server11.mp3quran.net/yasser/002.mp3">سورة البقرة - الدوسري</option>
+                <option value="https://server11.mp3quran.net/yasser/018.mp3">سورة الكهف - الدوسري</option>
+                <option value="https://server12.mp3quran.net/maher/067.mp3">سورة الملك - المعيقلي</option>
+                <option value="https://server11.mp3quran.net/yasser/055.mp3">سورة الرحمن - الدوسري</option>
+            </select>
+            <button class="btn-titan" id="audio-btn" onclick="toggleAudio()"><i data-lucide="play"></i> تشغيل الآن</button>
+            <audio id="titan-player"></audio>
+        </div>
+
+        <div class="chart-container">
+            <h4 style="margin-bottom:15px; font-size: 0.9rem;"><i data-lucide="bar-chart-3"></i> تحليل الإنتاجية</h4>
+            <canvas id="statsChart" height="200"></canvas>
+        </div>
+    </aside>
+    
+    <main>
+        <div class="hero-banner">
+            <h1>﴿ وَقُلْ رَبِّ زِدْنِي عِلْمًا ﴾</h1>
+            <p>ADVANCED KNOWLEDGE MANAGEMENT SYSTEM</p>
+        </div>
+
+        <h2 style="font-family:'Aref Ruqaa'; font-size: 2rem; color: var(--accent); margin-bottom: 30px; display:flex; align-items:center; gap:15px;">
+            <i data-lucide="palette"></i> أكاديمية الإبداع الرقمي (Arts & Tech)
+        </h2>
+        
+        <div class="card-grid">
+            <div class="titan-card">
+                <i data-lucide="brush"></i>
+                <h3>الرسم الرقمي الاحترافي</h3>
+                <p>تعلم الـ Digital Painting، رسم البورتريه، والـ Concept Art من البداية.</p>
+                <button class="btn-titan" style="margin-top:20px; background:var(--primary);" onclick="window.open('https://www.youtube.com/results?search_query=digital+art+course+arabic')">فتح الكورس</button>
+            </div>
+            
+            <div class="titan-card">
+                <span class="badge-gov">MAHARA TECH</span>
+                <i data-lucide="layers"></i>
+                <h3>جرافيك ديزاين (ITI)</h3>
+                <p>مسار مهارات تك المعتمد لتعلم أدوات التصميم (Photoshop & Illustrator).</p>
+                <button class="btn-titan" style="margin-top:20px; background:var(--success); color:#000;" onclick="window.open('https://maharatech.gov.eg/course/index.php?categoryid=11')">دخول المنصة</button>
+            </div>
+
+            <div class="titan-card">
+                <i data-lucide="box"></i>
+                <h3>Blender & 3D Design</h3>
+                <p>صناعة العوالم ثلاثية الأبعاد والتحريك الاحترافي باستخدام برنامج Blender.</p>
+                <button class="btn-titan" style="margin-top:20px; background:var(--secondary);" onclick="window.open('https://www.youtube.com/results?search_query=blender+full+course+arabic')">ابدأ الرحلة</button>
+            </div>
+        </div>
+
+        <h2 style="font-family:'Aref Ruqaa'; font-size: 2rem; color: var(--secondary); margin-bottom: 30px; display:flex; align-items:center; gap:15px;">
+            <i data-lucide="book-open"></i> المكتبة الدراسية الشاملة
+        </h2>
+
+        <div class="card-grid" id="subjects-terminal"></div>
+
+        <div class="section-title"><i data-lucide="stethoscope"></i> مسار طالبة الطب المبدعة (Pre-Med)</div>
+        <div class="grid">
+            <div class="card medical-card">
+                <i data-lucide="activity"></i>
+                <h3>مباديء علم التشريح (Anatomy)</h3>
+                <p>كورس تمهيدي لتعلم أساسيات هيكل جسم الإنسان باللغتين العربية والإنجليزية.</p>
+                <button class="btn" onclick="window.open('https://www.youtube.com/results?search_query=basic+anatomy+for+medical+students+arabic')">ابدأ الدراسة</button>
+            </div>
+            <div class="card medical-card">
+                <i data-lucide="microscope"></i>
+                <h3>الأحياء الطبية المتقدمة</h3>
+                <p>تعمقي في فهم الخلية والـ DNA والعمليات الحيوية المعقدة.</p>
+                <button class="btn" onclick="window.open('https://www.youtube.com/results?search_query=biology+for+medical+students')">فتح المسار</button>
+            </div>
+        </div>
+
+        <div class="section-title"><i data-lucide="book-marked"></i> بنك المعرفة والمصادر المصرية</div>
+        <div class="grid">
+            <div class="card ekb-card">
+                <i data-lucide="library"></i>
+                <h3>بنك المعرفة المصري (EKB)</h3>
+                <p>الوصول إلى أكبر الأبحاث والمجلات العلمية العالمية مجاناً للمصريين.</p>
+                <button class="btn" style="background:#2ecc71" onclick="window.open('https://www.ekb.eg/')">دخول البوابة</button>
+            </div>
+            <div class="card ekb-card">
+                <i data-lucide="book-open"></i>
+                <h3>المكتبة الرقمية (ذاكر)</h3>
+                <p>المناهج الدراسية المصرية لجميع المراحل بأسلوب تفاعلي.</p>
+                <button class="btn" style="background:#2ecc71" onclick="window.open('https://study.ekb.eg/')">ابدأ المذاكرة</button>
+            </div>
+        </div>
+
+        <div class="section-title"><i data-lucide="code"></i> أكاديمية التكنولوجيا واللغات</div>
+        <div class="grid">
+            <div class="card">
+                <i data-lucide="terminal"></i>
+                <h3>برمجة البايثون (Python)</h3>
+                <p>لغة البرمجة الأساسية في تحليل البيانات الطبية والبحث العلمي.</p>
+                <button class="btn" onclick="window.open('https://www.youtube.com/results?search_query=python+arabic+course')">دخول الكورس</button>
+            </div>
+            <div class="card">
+                <i data-lucide="languages"></i>
+                <h3>كورس اللغة الإنجليزية</h3>
+                <p>تطوير المصطلحات الطبية والعلمية (ZAmericanEnglish).</p>
+                <button class="btn" onclick="window.open('https://www.youtube.com/c/ZAmericanEnglish')">ابدأ الرحلة</button>
+            </div>
+        </div>
+
+        <div class="card-grid" style="margin-top: 50px;">
+            <div class="titan-card" style="grid-column: span 2;">
+                <h3 style="margin-bottom:20px; display:flex; align-items:center; gap:10px;"><i data-lucide="pen-tool"></i> مفكرة الإنجازات وخواطر </h3>
+                <textarea class="journal-area" id="journal-input" placeholder="اكتبي ما يدور في خاطرك اليوم، دروسك، أو أهدافكِ القادمة..."></textarea>
+            </div>
+            
+            <div class="glass-card" style="text-align: center; padding: 40px; border-radius: 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);">
+                <h3 style="font-weight: 300; letter-spacing: 1px; opacity: 0.8;">سبحة الاستغفار</h3>
+                <div class="sebha-container" style="margin: 30px 0;">
+                    <div id="sebha-display" onclick="addSebha(this)" 
+                         style="font-family:'Segoe UI', sans-serif; font-size: 7rem; font-weight: 100; color: #fff; cursor: pointer; transition: 0.2s;">
+                        0
+                    </div>
+                </div>
+                <p style="font-size: 0.9rem; opacity: 0.4;">انقري للزيادة • حصد النقاط تلقائي</p>
+            </div>
+        </div>
+    </main>
+
+
+
+    
+    <div id="void-mode">
+        <div style="font-family:'Amiri'; font-size: 4rem; color: var(--accent); margin-bottom: 40px;">﴿ إِنَّ مَعَ الْعُسْرِ يُسْرًا ﴾</div>
+        <div class="void-clock" id="void-clock">25:00</div>
+        <button class="btn-titan" onclick="toggleVoid()" style="width: auto; padding: 25px 80px; background: var(--danger); margin-top: 50px; font-size: 1.2rem;">كسر التركيز</button>
+    </div>
+
+    <aside style="border-left: none; border-right: 1px solid var(--border-glow); width: 420px;">
+        <div class="titan-card" style="background: #000; border: 2px solid var(--primary); text-align: center; margin-bottom: 30px;">
+            <p style="font-size: 0.8rem; letter-spacing: 2px; color: var(--primary);">FOCUS TIMER</p>
+            <div class="void-clock" id="main-clock" style="font-size: 4rem; margin: 10px 0;">25:00</div>
+            <div style="display:flex; gap:10px;">
+                <button class="btn-titan" onclick="handleTimer()" id="timer-btn">ابدأ التركيز</button>
+                <button class="btn-titan" style="width: 70px; background: #333;" onclick="toggleVoid()"><i data-lucide="maximize"></i></button>
+            </div>
+        </div>
+
+        <div class="titan-card" style="flex: 1; display: flex; flex-direction: column;">
+            <h3 style="margin-bottom:20px;"><i data-lucide="list-check"></i> قائمة المهام الذكية</h3>
+            <div id="todo-terminal" style="flex: 1; overflow-y: auto; margin-bottom: 20px;"></div>
+            <div style="display:flex; gap:10px;">
+                <input type="text" id="todo-input" placeholder="أضيفي مهمة جديدة..." style="flex:1; background:#000; border:1px solid #333; padding:15px; border-radius:15px; color:#fff;">
+                <button class="btn-titan" style="width: 60px;" onclick="addTodo()"><i data-lucide="plus"></i></button>
+            </div>
+        </div>
+    </aside>
+
+    <script>
+        
+        function updateLiveClock() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+            document.getElementById('real-time-clock').innerText = `${hours}:${minutes}:${seconds}`;
+        }
+        setInterval(updateLiveClock, 1000);
+
+        const SUBJECTS_DB = {
+            sec: [
+                {n: "الكيمياء العضوية", i: "beaker", d: "دراسة المركبات الهيدروكربونية وتفاعلاتها."},
+                {n: "الكيمياء غير العضوية", i: "test-tube-2", d: "العناصر الانتقالية والتحليل الكيميائي."},
+                {n: "الفيزياء الكهربية", i: "zap", d: "قوانين كيرشوف والمغناطيسية والدوائر."},
+                {n: "الفيزياء الحديثة", i: "atom", d: "ازدواجية الموجة والجسيم وليزر."},
+                {n: "الأحياء والوراثة", i: "dna", d: "الدعامة والحركة والتنسيق الهرموني."},
+                {n: "الجيولوجيا", i: "mountain", d: "تاريخ الأرض والمعادن والصخور."},
+                {n: "تفاضل وتكامل", i: "function", d: "النهايات والاشتقاق والتطبيقات."},
+                {n: "جبر وهندسة فراغية", i: "box", d: "الأعداد المركبة والمصفوفات."},
+                {n: "ميكانيكا (استاتيكا)", i: "anchor", d: "الاحتكاك والعزوم والقوى المتوازية."},
+                {n: "ميكانيكا (ديناميكا)", i: "move", d: "قوانين نيوتن والشغل والطاقة."},
+                {n: "البلاغة والنصوص", i: "scroll", d: "الصور البيانية والمحسنات البديعية."},
+                {n: "النحو والصرف", i: "pen-tool", d: "قواعد الإعراب والاشتقاق بالكامل."},
+                {n: "اللغة الإنجليزية", i: "languages", d: "Grammar, Vocab, and Translation."},
+                {n: "اللغة الفرنسية", i: "globe-2", d: "إتقان اللغة الأجنبية الثانية."},
+                {n: "التاريخ الحديث", i: "history", d: "تاريخ مصر والعرب المعاصر."},
+                {n: "الجغرافيا السياسية", i: "map", d: "الدول والحدود والموارد الاقتصادية."},
+                {n: "علم النفس والاجتماع", i: "brain", d: "سلوك الإنسان وبناء المجتمع."},
+                {n: "الفلسفة والمنطق", i: "lightbulb", d: "التفكير المنطقي والذكاء الاصطناعي."}
+            ],
+            pre: [
+                {n: "العلوم", i: "microscope", d: "الكيمياء والفيزياء والأحياء الأساسية."},
+                {n: "الجبر والإحصاء", i: "calculator", d: "المعادلات والبيانات الاحتمالية."},
+                {n: "الهندسة والقياس", i: "triangle", d: "النظريات الهندسية والمساحات."},
+                {n: "الدراسات الاجتماعية", i: "compass", d: "التاريخ والجغرافيا للوطن العربي."},
+                {n: "اللغة العربية", i: "book-text", d: "القراءة والنصوص والنحو المبسط."},
+                {n: "اللغة الإنجليزية", i: "message-square", d: "تطوير مهارات التحدث والكتابة."},
+                {n: "الحاسب الآلي", i: "cpu", d: "أساسيات البرمجة وتكنولوجيا المعلومات."}
+            ],
+            pri: [
+                {n: "العلوم", i: "search", d: "استكشاف الطبيعة والحيوانات."},
+                {n: "الرياضيات", i: "plus-circle", d: "العمليات الحسابية والأرقام."},
+                {n: "اللغة العربية", i: "smile", d: "قصص الحروف والكلمات."},
+                {n: "اللغة الإنجليزية", i: "feather", d: "كلمات وجمل بسيطة."},
+                {n: "دراسات اجتماعية", i: "mountain", d: "مصر والحضارة القديمة."}
+            ]
+        };
+
+        let state = JSON.parse(localStorage.getItem('SafeStudy_2025')) || {
+            xp: 0, sebha: 0, phase: 'sec', tasks: [], journal: "", timer: 1500, active: false, stats: [5, 10, 15, 8, 12, 20, 15]
+        };
+
+        const save = () => localStorage.setItem('SafeStudy_2025', JSON.stringify(state));
+
+        function setPhase(p) {
+            state.phase = p;
+            document.querySelectorAll('.nav-links button').forEach(b => b.style.background = 'rgba(255,255,255,0.05)');
+            const btn = document.getElementById('btn-'+p);
+            if(btn) btn.style.background = 'var(--primary)';
+            renderSubjects();
+            save();
+        }
+
+        function renderSubjects() {
+            const terminal = document.getElementById('subjects-terminal');
+            const phasesNames = { sec: "الثانوية", pre: "الإعدادية", pri: "الابتدائية" };
+            
+            terminal.innerHTML = SUBJECTS_DB[state.phase].map(sub => `
+                <div class="titan-card">
+                    <i data-lucide="${sub.i}"></i>
+                    <h3>${sub.n}</h3>
+                    <p>${sub.d}</p>
+                    <div style="display:flex; gap:10px; margin-top:20px;">
+                        <button class="btn-titan" style="font-size:0.7rem;" 
+                            onclick="window.open('https://www.youtube.com/results?search_query=شرح ${sub.n} ${phasesNames[state.phase]}')">
+                            يوتيوب
+                        </button>
+                        <button class="btn-titan" style="background:rgba(255,255,255,0.05); font-size:0.7rem; border:1px solid #333;" 
+                            onclick="window.open('https://gemini.google.com')">
+                            سؤال AI
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function updateXP(amt) {
+            state.xp += amt;
+            let level = Math.floor(state.xp / 1000) + 1;
+            document.getElementById('lvl-tag').innerText = "LVL " + level.toString().padStart(2, '0');
+            document.getElementById('xp-fill').style.width = (state.xp % 1000 / 10) + "%";
+            document.getElementById('xp-current').innerText = (state.xp % 1000) + " XP";
+            const ranks = ["مبتدئة الدراسة", "محاربة العلم", "مبدعة سيف ستادي", "إمبراطورة المعرفة", "أسطورة التعليم"];
+            document.getElementById('rank-tag').innerText = ranks[Math.min(level-1, 4)];
+            save();
+        }
+
+        let timerInt;
+        function handleTimer() {
+            const btn = document.getElementById('timer-btn');
+            if (state.active) {
+                clearInterval(timerInt);
+                state.active = false;
+                btn.innerText = "استئناف";
+            } else {
+                state.active = true;
+                btn.innerText = "توقف";
+                clearInterval(timerInt); 
+                timerInt = setInterval(() => {
+                    if (state.timer > 0) {
+                        state.timer--;
+                        refreshClock();
+                    } else {
+                        clearInterval(timerInt);
+                        state.timer = 1500;
+                        state.active = false;
+                        btn.innerText = "ابدأ مرة أخرى";
+                        updateXP(500);
+                        alert("إنجاز عظيم! حصلتِ على 500 XP");
+                        refreshClock(); 
+                    }
+                }, 1000);
+            }
+        }
+
+        function refreshClock() {
+            let m = Math.floor(state.timer / 60), s = state.timer % 60;
+            let t = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+            document.getElementById('main-clock').innerText = t;
+            document.getElementById('void-clock').innerText = t;
+        }
+
+        function toggleVoid() {
+            const v = document.getElementById('void-mode');
+            v.style.display = v.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function addTodo() {
+            const inp = document.getElementById('todo-input');
+            if(!inp.value) return;
+            state.tasks.push({text: inp.value, done: false});
+            inp.value = "";
+            renderTodos();
+            save();
+        }
+
+        function renderTodos() {
+            document.getElementById('todo-terminal').innerHTML = state.tasks.map((t, i) => `
+                <div class="todo-item" style="${t.done ? 'opacity:0.4' : ''}">
+                    <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${i})">
+                    <span style="flex:1; text-decoration: ${t.done ? 'line-through' : 'none'}">${t.text}</span>
+                    <i data-lucide="trash-2" size="16" onclick="delTask(${i})" style="cursor:pointer; color:var(--danger)"></i>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function toggleTask(i) { state.tasks[i].done = !state.tasks[i].done; if(state.tasks[i].done) updateXP(100); renderTodos(); save(); }
+        function delTask(i) { state.tasks.splice(i, 1); renderTodos(); save(); }
+
+        function addSebha() {
+            state.sebha++;
+            document.getElementById('sebha-display').innerText = state.sebha;
+            updateXP(5);
+            save();
+        }
+
+        function toggleAudio() {
+            const p = document.getElementById('titan-player');
+            const b = document.getElementById('audio-btn');
+            const s = document.getElementById('surah-picker').value;
+            if(p.paused) { p.src = s; p.play(); b.innerHTML = '<i data-lucide="pause"></i> إيقاف'; b.style.background = "var(--danger)"; }
+            else { p.pause(); b.innerHTML = '<i data-lucide="play"></i> تشغيل الآن'; b.style.background = "var(--primary)"; }
+            lucide.createIcons();
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('statsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+                    datasets: [{
+                        label: 'ساعات الدراسة',
+                        data: state.stats,
+                        borderColor: '#9b59b6',
+                        tension: 0.4,
+                        fill: true,
+                        backgroundColor: 'rgba(155, 89, 182, 0.1)'
+                    }]
+                },
+                options: {
+                    plugins: { legend: { display: false } },
+                    scales: { y: { display: false }, x: { grid: { display: false } } }
+                }
+            });
+        }
+
+        window.onload = () => {
+            updateLiveClock();يؤ // تشغيل الساعة فور التحميل
+            setPhase(state.phase);
+            renderTodos();
+            refreshClock();
+            updateXP(0);
+            initChart();
+            document.getElementById('sebha-display').innerText = state.sebha;
+            document.getElementById('journal-input').value = state.journal;
+            lucide.createIcons();
+        };
+
+        document.getElementById('journal-input').oninput = (e) => { state.journal = e.target.value; save(); };
+    </script>
+</body>
+</html>
